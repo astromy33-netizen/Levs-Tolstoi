@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лев Толстой — Великий Писатель</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0f00;
+    --parchment: #f5ede0;
+    --gold: #b8860b;
+    --gold-light: #d4a843;
+    --sepia: #8b6914;
+    --rust: #8b2500;
+    --cream: #fdf6ec;
+    --dark: #0d0800;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'EB Garamond', Georgia, serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed; width: 12px; height: 12px;
+    background: var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-trail {
+    position: fixed; width: 30px; height: 30px;
+    border: 1px solid var(--gold-light); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.15s ease-out, top 0.15s ease-out;
+    opacity: 0.5;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.6;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 500;
+    padding: 1.2rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(to bottom, rgba(13,8,0,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; letter-spacing: 0.3em;
+    color: var(--gold-light); text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--parchment); text-decoration: none;
+    font-size: 0.85rem; letter-spacing: 0.12em;
+    text-transform: uppercase; opacity: 0.75;
+    transition: opacity 0.3s, color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.4s ease;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold-light); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* Burger */
+  .burger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+  .burger span { width: 25px; height: 2px; background: var(--parchment); transition: 0.3s; }
+
+  /* ─── HERO ─── */
+  #hero {
+    height: 100vh; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 70% at 50% 40%, #2a1500, #0d0800 70%);
+  }
+
+  /* Animated ink blobs */
+  .ink-blob {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(184,134,11,0.08), transparent 70%);
+    animation: blob-float 8s ease-in-out infinite;
+  }
+  .ink-blob:nth-child(1) { width: 600px; height: 600px; top: -10%; left: -15%; animation-delay: 0s; }
+  .ink-blob:nth-child(2) { width: 400px; height: 400px; top: 30%; right: -10%; animation-delay: -3s; }
+  .ink-blob:nth-child(3) { width: 300px; height: 300px; bottom: 0; left: 30%; animation-delay: -6s; }
+
+  @keyframes blob-float {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.05); }
+    66% { transform: translate(-20px, 15px) scale(0.95); }
+  }
+
+  /* Floating particles */
+  .particle {
+    position: absolute; width: 2px; height: 2px;
+    background: var(--gold-light); border-radius: 50%;
+    animation: particle-rise linear infinite;
+    opacity: 0;
+  }
+  @keyframes particle-rise {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-100vh) translateX(var(--dx, 20px)); opacity: 0; }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center; padding: 2rem;
+    animation: hero-enter 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes hero-enter {
+    from { opacity: 0; transform: translateY(60px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-date {
+    font-size: 0.75rem; letter-spacing: 0.4em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: hero-enter 1.4s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 12vw, 11rem);
+    font-weight: 900; line-height: 0.9;
+    color: var(--parchment);
+    animation: hero-enter 1.4s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-title .gold-stroke {
+    -webkit-text-stroke: 2px var(--gold);
+    color: transparent;
+  }
+  .hero-title .italic-word {
+    font-style: italic; color: var(--gold-light);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    font-style: italic; color: rgba(245,237,224,0.6);
+    margin-top: 1.5rem; letter-spacing: 0.05em;
+    animation: hero-enter 1.4s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-divider {
+    width: 120px; height: 1px; background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 2rem auto;
+    animation: hero-enter 1.4s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-years {
+    font-size: 0.9rem; letter-spacing: 0.3em;
+    color: var(--gold); opacity: 0.7;
+    animation: hero-enter 1.4s 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: fade-in 2s 2s both;
+  }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .scroll-hint span {
+    font-size: 0.7rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold); opacity: 0.5;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scroll-pulse 2s ease-in-out infinite;
+  }
+  @keyframes scroll-pulse {
+    0%, 100% { transform: scaleY(1); opacity: 0.5; }
+    50% { transform: scaleY(1.3); opacity: 1; }
+  }
+
+  /* ─── SECTION COMMON ─── */
+  section { padding: 7rem 0; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 3rem; }
+
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.5em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 700; line-height: 1.1;
+    color: var(--parchment);
+  }
+  .section-title em { color: var(--gold-light); font-style: italic; }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0; transform: translateY(50px);
+    transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ─── BIOGRAPHY ─── */
+  #biography {
+    background: linear-gradient(135deg, #100a00, #1a0f00 50%, #0d0800);
+    position: relative; overflow: hidden;
+  }
+  #biography::before {
+    content: ''; position: absolute;
+    top: -100px; right: -100px; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(184,134,11,0.06), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .bio-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+  }
+
+  .bio-portrait {
+    position: relative;
+  }
+  .portrait-frame {
+    position: relative; width: 100%; padding-top: 130%;
+    overflow: hidden;
+  }
+  .portrait-frame::before {
+    content: ''; position: absolute; inset: 10px;
+    border: 1px solid rgba(184,134,11,0.3); z-index: 2;
+    pointer-events: none;
+  }
+  .portrait-frame::after {
+    content: ''; position: absolute;
+    bottom: -15px; right: -15px; inset: auto;
+    width: 80%; height: 80%;
+    border: 1px solid rgba(184,134,11,0.15); z-index: 0;
+  }
+  .portrait-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; filter: sepia(0.6) contrast(1.1) brightness(0.85);
+    transition: filter 0.6s;
+  }
+  .portrait-frame:hover .portrait-img {
+    filter: sepia(0.2) contrast(1.1) brightness(0.9);
+  }
+  .portrait-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(13,8,0,0.5) 0%, transparent 40%);
+    z-index: 1;
+  }
+
+  .quote-block {
+    margin-top: 2rem; padding: 1.5rem;
+    border-left: 2px solid var(--gold);
+    background: rgba(184,134,11,0.04);
+  }
+  .quote-block p {
+    font-style: italic; font-size: 1.1rem; line-height: 1.8;
+    color: rgba(245,237,224,0.8);
+  }
+  .quote-block cite {
+    display: block; margin-top: 0.5rem;
+    font-size: 0.75rem; letter-spacing: 0.2em;
+    color: var(--gold); opacity: 0.7;
+  }
+
+  .bio-text { display: flex; flex-direction: column; gap: 2.5rem; }
+
+  .bio-fact {
+    display: flex; gap: 1.5rem; align-items: flex-start;
+  }
+  .bio-fact-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900;
+    color: var(--gold); opacity: 0.3;
+    line-height: 1; min-width: 80px;
+    transition: opacity 0.3s;
+  }
+  .bio-fact:hover .bio-fact-year { opacity: 0.8; }
+  .bio-fact-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--gold-light);
+    margin-bottom: 0.4rem;
+  }
+  .bio-fact-content p {
+    font-size: 0.95rem; line-height: 1.8;
+    color: rgba(245,237,224,0.65);
+  }
+
+  /* ─── WORKS ─── */
+  #works {
+    background: var(--dark);
+    position: relative;
+  }
+
+  .works-header { text-align: center; margin-bottom: 4rem; }
+
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(184,134,11,0.1);
+  }
+
+  .work-card {
+    background: var(--dark);
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    cursor: none;
+    transition: background 0.4s;
+  }
+  .work-card::before {
+    content: ''; position: absolute;
+    inset: 0; background: linear-gradient(135deg, rgba(184,134,11,0.06), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .work-card:hover { background: #150d00; }
+  .work-card:hover::before { opacity: 1; }
+
+  .work-card-year {
+    font-size: 0.7rem; letter-spacing: 0.3em;
+    color: var(--gold); opacity: 0.6;
+    margin-bottom: 0.8rem;
+  }
+  .work-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--parchment); margin-bottom: 0.8rem;
+    line-height: 1.3;
+    transition: color 0.3s;
+  }
+  .work-card:hover .work-card-title { color: var(--gold-light); }
+
+  .work-card-desc {
+    font-size: 0.85rem; line-height: 1.7;
+    color: rgba(245,237,224,0.5);
+    transition: color 0.3s;
+  }
+  .work-card:hover .work-card-desc { color: rgba(245,237,224,0.75); }
+
+  .work-card-tag {
+    display: inline-block; margin-top: 1.2rem;
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--gold);
+    border: 1px solid rgba(184,134,11,0.3);
+    padding: 0.25rem 0.7rem;
+  }
+
+  /* Big featured work */
+  .work-card.featured {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #1a1000, #0d0800);
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; align-items: center;
+  }
+  .work-card.featured .work-card-title { font-size: 2.5rem; }
+  .work-card.featured .work-card-desc { font-size: 1rem; color: rgba(245,237,224,0.65); }
+  .work-card-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem; font-weight: 900;
+    color: var(--gold); opacity: 0.06;
+    line-height: 1;
+    position: absolute; top: -20px; right: 1rem;
+    pointer-events: none;
+  }
+
+  /* ─── TIMELINE ─── */
+  #timeline {
+    background: linear-gradient(180deg, #0d0800, #130c00);
+    overflow: hidden; position: relative;
+  }
+
+  .timeline-container { position: relative; padding: 4rem 0; }
+  .timeline-line {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--gold) 10%, var(--gold) 90%, transparent);
+    opacity: 0.3;
+    transform: translateX(-50%);
+  }
+
+  .timeline-events { display: flex; flex-direction: column; gap: 0; }
+
+  .timeline-event {
+    display: grid; grid-template-columns: 1fr 60px 1fr;
+    align-items: center; gap: 0;
+    padding: 1.5rem 0;
+  }
+  .timeline-event:nth-child(even) .timeline-text { order: 3; text-align: left; }
+  .timeline-event:nth-child(even) .timeline-empty { order: 1; }
+  .timeline-event:nth-child(odd) .timeline-text { text-align: right; }
+
+  .timeline-dot-wrap {
+    display: flex; justify-content: center; align-items: center;
+    order: 2;
+  }
+  .timeline-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--dark); border: 2px solid var(--gold);
+    transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+  }
+  .timeline-event:hover .timeline-dot {
+    background: var(--gold); transform: scale(1.5);
+    box-shadow: 0 0 20px rgba(184,134,11,0.5);
+  }
+
+  .timeline-text { padding: 0 2rem; }
+  .timeline-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 900;
+    color: var(--gold); opacity: 0.5;
+    transition: opacity 0.3s;
+  }
+  .timeline-event:hover .timeline-year { opacity: 1; }
+  .timeline-event-title {
+    font-size: 1rem; color: var(--parchment);
+    margin: 0.2rem 0; font-family: 'Playfair Display', serif;
+  }
+  .timeline-event-desc {
+    font-size: 0.8rem; color: rgba(245,237,224,0.45);
+    line-height: 1.6;
+  }
+
+  /* ─── PHILOSOPHY ─── */
+  #philosophy {
+    background: var(--dark); text-align: center; overflow: hidden;
+  }
+
+  .philosophy-quotes { display: flex; flex-direction: column; gap: 0; margin-top: 4rem; }
+
+  .phil-quote {
+    padding: 3rem 0; border-bottom: 1px solid rgba(184,134,11,0.1);
+    transition: background 0.4s; cursor: default;
+  }
+  .phil-quote:hover { background: rgba(184,134,11,0.03); }
+
+  .phil-quote blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-style: italic; line-height: 1.5;
+    color: rgba(245,237,224,0.7); max-width: 800px; margin: 0 auto;
+    transition: color 0.4s;
+  }
+  .phil-quote:hover blockquote { color: var(--parchment); }
+  .phil-quote-source {
+    margin-top: 1rem; font-size: 0.75rem; letter-spacing: 0.25em;
+    color: var(--gold); opacity: 0.5; text-transform: uppercase;
+    transition: opacity 0.4s;
+  }
+  .phil-quote:hover .phil-quote-source { opacity: 0.9; }
+
+  /* Large decorative quote mark */
+  .philosophy-deco {
+    font-family: 'Playfair Display', serif;
+    font-size: 20rem; line-height: 0.8;
+    color: var(--gold); opacity: 0.03;
+    position: absolute; left: 2rem; top: 6rem;
+    pointer-events: none; user-select: none;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #0a0600; padding: 3rem;
+    text-align: center; border-top: 1px solid rgba(184,134,11,0.1);
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900; font-style: italic;
+    color: var(--gold-light); opacity: 0.4;
+    margin-bottom: 1rem;
+  }
+  footer p {
+    font-size: 0.75rem; letter-spacing: 0.2em;
+    color: rgba(245,237,224,0.2); text-transform: uppercase;
+  }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .nav-links.open {
+      display: flex; flex-direction: column;
+      position: fixed; inset: 0; background: rgba(10,6,0,0.98);
+      justify-content: center; align-items: center;
+      gap: 2.5rem; z-index: 400;
+    }
+    .nav-links a { font-size: 1.5rem; }
+    .burger { display: flex; z-index: 450; }
+
+    .bio-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .works-grid { grid-template-columns: 1fr; }
+    .work-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+    .work-card.featured .work-card-title { font-size: 1.8rem; }
+
+    .timeline-event { grid-template-columns: 1fr 30px; }
+    .timeline-event:nth-child(even) .timeline-text { order: unset; text-align: left; }
+    .timeline-event:nth-child(even) .timeline-empty { display: none; }
+    .timeline-event:nth-child(odd) .timeline-text { text-align: left; }
+    .timeline-event .timeline-empty { display: none; }
+    .timeline-line { left: 15px; }
+
+    .container { padding: 0 1.5rem; }
+    section { padding: 4rem 0; }
+    .hero-title { font-size: clamp(3.5rem, 16vw, 7rem); }
+    body { cursor: auto; }
+    .cursor, .cursor-trail { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .works-grid { gap: 0; }
+    .bio-fact-year { font-size: 1.8rem; min-width: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">Л. Н. Толстой</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#biography">Биография</a></li>
+    <li><a href="#works">Произведения</a></li>
+    <li><a href="#timeline">Хронология</a></li>
+    <li><a href="#philosophy">Философия</a></li>
+  </ul>
+  <div class="burger" id="burger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="ink-blob"></div>
+  <div class="ink-blob"></div>
+  <div class="ink-blob"></div>
+  <div id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-date">Ясная Поляна · Тула · Россия</div>
+    <h1 class="hero-title">
+      <span class="gold-stroke">Лев</span><br>
+      <span class="italic-word">Толстой</span>
+    </h1>
+    <p class="hero-subtitle">«Все великое совершается медленно и незаметно»</p>
+    <div class="hero-divider"></div>
+    <div class="hero-years">1828 — 1910</div>
+  </div>
+  <div class="scroll-hint">
+    <span>Листать</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Biography -->
+<section id="biography">
+  <div class="container">
+    <div class="bio-grid">
+      <div class="bio-portrait reveal">
+        <div class="portrait-frame">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/L.N.Tolstoy_Prokudin-Gorsky.jpg/800px-L.N.Tolstoy_Prokudin-Gorsky.jpg"
+            alt="Лев Толстой"
+            class="portrait-img"
+            onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Leo_Tolstoy_1897%2C_black_and_white%2C_37767u.jpg/800px-Leo_Tolstoy_1897%2C_black_and_white%2C_37767u.jpg'"
+          >
+          <div class="portrait-overlay"></div>
+        </div>
+        <div class="quote-block">
+          <p>«Нет такого положения, из которого не было бы достойного выхода»</p>
+          <cite>— Лев Николаевич Толстой</cite>
+        </div>
+      </div>
+      <div class="bio-text">
+        <div>
+          <div class="section-label reveal">Биография</div>
+          <h2 class="section-title reveal reveal-delay-1">Жизнь <em>великого</em><br>мыслителя</h2>
+        </div>
+        <div class="bio-fact reveal reveal-delay-2">
+          <div class="bio-fact-year">1828</div>
+          <div class="bio-fact-content">
+            <h3>Рождение</h3>
+            <p>9 сентября в усадьбе Ясная Поляна Тульской губернии родился Лев Николаевич Толстой — четвёртый ребёнок в семье графа Николая Ильича Толстого.</p>
+          </div>
+        </div>
+        <div class="bio-fact reveal reveal-delay-3">
+          <div class="bio-fact-year">1851</div>
+          <div class="bio-fact-content">
+            <h3>Кавказ и армия</h3>
+            <p>Поступил на военную службу. Участвовал в Крымской войне. Именно в это время он начал писать свою первую повесть «Детство».</p>
+          </div>
+        </div>
+        <div class="bio-fact reveal reveal-delay-4">
+          <div class="bio-fact-year">1862</div>
+          <div class="bio-fact-content">
+            <h3>Семья и расцвет</h3>
+            <p>Женился на Софье Берс. Открыл школу для крестьянских детей. Начал работу над «Войной и миром» — одним из величайших романов в истории литературы.</p>
+          </div>
+        </div>
+        <div class="bio-fact reveal">
+          <div class="bio-fact-year">1910</div>
+          <div class="bio-fact-content">
+            <h3>Уход</h3>
+            <p>В октябре тайно покинул Ясную Поляну. 20 ноября скончался на станции Астапово. Весь мир узнал о смерти великого писателя.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Works -->
+<section id="works">
+  <div class="container">
+    <div class="works-header">
+      <div class="section-label reveal">Литературное наследие</div>
+      <h2 class="section-title reveal reveal-delay-1">Великие <em>произведения</em></h2>
+    </div>
+    <div class="works-grid">
+      <!-- Featured -->
+      <div class="work-card featured reveal">
+        <div>
+          <div class="work-card-year">1865 — 1869</div>
+          <h3 class="work-card-title">Война и Мир</h3>
+          <p class="work-card-desc">Грандиозная эпопея о судьбах России в эпоху наполеоновских войн. Более 580 персонажей, 1300 страниц — и бессмертный гимн человеческому духу. Роман переведён на все основные языки мира.</p>
+          <span class="work-card-tag">Роман-эпопея</span>
+        </div>
+        <div class="work-card-number">I</div>
+      </div>
+      <!-- Card 2 -->
+      <div class="work-card reveal reveal-delay-1">
+        <div class="work-card-year">1878</div>
+        <h3 class="work-card-title">Анна Каренина</h3>
+        <p class="work-card-desc">Трагедия женщины, осмелившейся искать счастья вне светских условностей. «Все счастливые семьи похожи друг на друга…»</p>
+        <span class="work-card-tag">Роман</span>
+      </div>
+      <!-- Card 3 -->
+      <div class="work-card reveal reveal-delay-2">
+        <div class="work-card-year">1886</div>
+        <h3 class="work-card-title">Смерть Ивана Ильича</h3>
+        <p class="work-card-desc">Глубокая медитация о смысле жизни и неизбежности смерти. Повесть, изменившая представления о прозе XIX века.</p>
+        <span class="work-card-tag">Повесть</span>
+      </div>
+      <!-- Card 4 -->
+      <div class="work-card reveal reveal-delay-1">
+        <div class="work-card-year">1899</div>
+        <h3 class="work-card-title">Воскресение</h3>
+        <p class="work-card-desc">Последний большой роман Толстого о духовном возрождении человека, социальной справедливости и искуплении вины.</p>
+        <span class="work-card-tag">Роман</span>
+      </div>
+      <!-- Card 5 -->
+      <div class="work-card reveal reveal-delay-2">
+        <div class="work-card-year">1852</div>
+        <h3 class="work-card-title">Детство</h3>
+        <p class="work-card-desc">Первое крупное произведение Толстого. Автобиографическая повесть об утраченном рае детских лет.</p>
+        <span class="work-card-tag">Повесть</span>
+      </div>
+      <!-- Card 6 -->
+      <div class="work-card reveal reveal-delay-3">
+        <div class="work-card-year">1863</div>
+        <h3 class="work-card-title">Казаки</h3>
+        <p class="work-card-desc">Романтическая повесть о столкновении цивилизации и природной свободы, написанная на Кавказе.</p>
+        <span class="work-card-tag">Повесть</span>
+      </div>
+      <!-- Card 7 -->
+      <div class="work-card reveal">
+        <div class="work-card-year">1889</div>
+        <h3 class="work-card-title">Крейцерова соната</h3>
+        <p class="work-card-desc">Скандальная повесть о браке, ревности и страсти. Цензура запретила её — что лишь прибавило популярности.</p>
+        <span class="work-card-tag">Повесть</span>
+      </div>
+      <!-- Card 8 -->
+      <div class="work-card reveal reveal-delay-1">
+        <div class="work-card-year">1904</div>
+        <h3 class="work-card-title">Хаджи-Мурат</h3>
+        <p class="work-card-desc">Незавершённая повесть о чеченском вожде — символ сопротивления имперской мощи. Опубликована посмертно.</p>
+        <span class="work-card-tag">Повесть</span>
+      </div>
+      <!-- Card 9 -->
+      <div class="work-card reveal reveal-delay-2">
+        <div class="work-card-year">1869</div>
+        <h3 class="work-card-title">Азбука</h3>
+        <p class="work-card-desc">Учебник для крестьянских детей, включающий рассказы, басни и народные сказки. Толстой считал его важнейшим трудом.</p>
+        <span class="work-card-tag">Педагогика</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Timeline -->
+<section id="timeline">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:1rem;">
+      <div class="section-label reveal">Жизненный путь</div>
+      <h2 class="section-title reveal reveal-delay-1">Хроно<em>логия</em></h2>
+    </div>
+    <div class="timeline-container">
+      <div class="timeline-line"></div>
+      <div class="timeline-events">
+
+        <div class="timeline-event reveal">
+          <div class="timeline-text">
+            <div class="timeline-year">1828</div>
+            <div class="timeline-event-title">Рождение в Ясной Поляне</div>
+            <div class="timeline-event-desc">В аристократической семье графов Толстых</div>
+          </div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-empty"></div>
+        </div>
+
+        <div class="timeline-event reveal">
+          <div class="timeline-empty"></div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-text">
+            <div class="timeline-year">1844</div>
+            <div class="timeline-event-title">Казанский университет</div>
+            <div class="timeline-event-desc">Изучал восточные языки и право, но бросил учёбу</div>
+          </div>
+        </div>
+
+        <div class="timeline-event reveal">
+          <div class="timeline-text">
+            <div class="timeline-year">1852</div>
+            <div class="timeline-event-title">«Детство» — дебют</div>
+            <div class="timeline-event-desc">Первая публикация принесла мгновенное признание</div>
+          </div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-empty"></div>
+        </div>
+
+        <div class="timeline-event reveal">
+          <div class="timeline-empty"></div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-text">
+            <div class="timeline-year">1855</div>
+            <div class="timeline-event-title">Крымская война</div>
+            <div class="timeline-event-desc">«Севастопольские рассказы» — репортажи с передовой</div>
+          </div>
+        </div>
+
+        <div class="timeline-event reveal">
+          <div class="timeline-text">
+            <div class="timeline-year">1862</div>
+            <div class="timeline-event-title">Женитьба на Софье Берс</div>
+            <div class="timeline-event-desc">13 детей и 48 лет совместной — непростой — жизни</div>
+          </div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-empty"></div>
+        </div>
+
+        <div class="timeline-event reveal">
+          <div class="timeline-empty"></div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-text">
+            <div class="timeline-year">1869</div>
+            <div class="timeline-event-title">«Война и мир» завершена</div>
+            <div class="timeline-event-desc">Мировое признание. Вершина русской литературы</div>
+          </div>
+        </div>
+
+        <div class="timeline-event reveal">
+          <div class="timeline-text">
+            <div class="timeline-year">1878</div>
+            <div class="timeline-event-title">«Анна Каренина»</div>
+            <div class="timeline-event-desc">Второй великий роман и духовный кризис</div>
+          </div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-empty"></div>
+        </div>
+
+        <div class="timeline-event reveal">
+          <div class="timeline-empty"></div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-text">
+            <div class="timeline-year">1901</div>
+            <div class="timeline-event-title">Отлучение от церкви</div>
+            <div class="timeline-event-desc">Синод отлучил Толстого. Интеллигенция встала на его сторону</div>
+          </div>
+        </div>
+
+        <div class="timeline-event reveal">
+          <div class="timeline-text">
+            <div class="timeline-year">1910</div>
+            <div class="timeline-event-title">Уход и смерть</div>
+            <div class="timeline-event-desc">Умер на ст. Астапово. Похоронен в Ясной Поляне</div>
+          </div>
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-empty"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Philosophy -->
+<section id="philosophy" style="position:relative;">
+  <div class="philosophy-deco">"</div>
+  <div class="container">
+    <div style="text-align:center;">
+      <div class="section-label reveal">Мудрость</div>
+      <h2 class="section-title reveal reveal-delay-1">Фило<em>софия</em></h2>
+    </div>
+    <div class="philosophy-quotes">
+      <div class="phil-quote reveal">
+        <blockquote>«Все приходит тому, кто умеет ждать»</blockquote>
+        <div class="phil-quote-source">Война и мир</div>
+      </div>
+      <div class="phil-quote reveal">
+        <blockquote>«Сила правительства держится на невежестве народа, и оно знает это и поэтому всегда будет бороться против просвещения»</blockquote>
+        <div class="phil-quote-source">Дневники</div>
+      </div>
+      <div class="phil-quote reveal">
+        <blockquote>«Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастна по-своему»</blockquote>
+        <div class="phil-quote-source">Анна Каренина</div>
+      </div>
+      <div class="phil-quote reveal">
+        <blockquote>«Ищи в других людях всегда хорошее, а плохое старайся понять»</blockquote>
+        <div class="phil-quote-source">Письма</div>
+      </div>
+      <div class="phil-quote reveal">
+        <blockquote>«Нет в мире виноватых»</blockquote>
+        <div class="phil-quote-source">Хаджи-Мурат</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">Толстой</div>
+  <p>Лев Николаевич Толстой · 1828–1910 · Ясная Поляна</p>
+  <p style="margin-top:0.5rem; opacity:0.5;">Граф, писатель, философ, педагог, моралист</p>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursorTrail');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      trail.style.left = e.clientX + 'px';
+      trail.style.top = e.clientY + 'px';
+    }, 80);
+  });
+  document.querySelectorAll('a, .work-card, .phil-quote').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px'; cursor.style.height = '20px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px'; cursor.style.height = '12px';
+    });
+  });
+
+  // Particles
+  const pContainer = document.getElementById('particles');
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      bottom: 0;
+      --dx: ${(Math.random() - 0.5) * 100}px;
+      animation-duration: ${6 + Math.random() * 10}s;
+      animation-delay: ${Math.random() * 8}s;
+      width: ${1 + Math.random() * 2}px;
+      height: ${1 + Math.random() * 2}px;
+    `;
+    pContainer.appendChild(p);
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Mobile menu
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+    document.querySelector('.burger').classList.toggle('active');
+  }
+
+  // Nav background on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 50
+      ? 'rgba(10,6,0,0.95)'
+      : 'linear-gradient(to bottom, rgba(13,8,0,0.95), transparent)';
+  });
+</script>
+</body>
+</html>
