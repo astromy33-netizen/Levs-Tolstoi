@@ -8,9 +8,9 @@
 <style>
   :root {
     --ink: #1a0f00;
-    --parchment: #f5ede0;
-    --gold: #b8860b;
-    --gold-light: #d4a843;
+    --parchment: #ffffff;
+    --gold: #ffffff;
+    --gold-light: #ffffff;
     --sepia: #8b6914;
     --rust: #8b2500;
     --cream: #fdf6ec;
@@ -156,7 +156,7 @@
   }
   .hero-title .gold-stroke {
     -webkit-text-stroke: 2px var(--gold);
-    color: transparent;
+    color: var(--parchment);
   }
   .hero-title .italic-word {
     font-style: italic; color: var(--gold-light);
@@ -164,7 +164,7 @@
 
   .hero-subtitle {
     font-size: clamp(1rem, 2.5vw, 1.4rem);
-    font-style: italic; color: rgba(245,237,224,0.6);
+    font-style: italic; color: rgba(255,255,255,0.6);
     margin-top: 1.5rem; letter-spacing: 0.05em;
     animation: hero-enter 1.4s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -286,7 +286,7 @@
   }
   .quote-block p {
     font-style: italic; font-size: 1.1rem; line-height: 1.8;
-    color: rgba(245,237,224,0.8);
+    color: rgba(255,255,255,0.8);
   }
   .quote-block cite {
     display: block; margin-top: 0.5rem;
@@ -295,6 +295,12 @@
   }
 
   .bio-text { display: flex; flex-direction: column; gap: 2.5rem; }
+  .bio-intro {
+    font-size: 1rem;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.78);
+    max-width: 640px;
+  }
 
   .bio-fact {
     display: flex; gap: 1.5rem; align-items: flex-start;
@@ -314,7 +320,7 @@
   }
   .bio-fact-content p {
     font-size: 0.95rem; line-height: 1.8;
-    color: rgba(245,237,224,0.65);
+    color: rgba(255,255,255,0.75);
   }
 
   /* ─── WORKS ─── */
@@ -363,10 +369,10 @@
 
   .work-card-desc {
     font-size: 0.85rem; line-height: 1.7;
-    color: rgba(245,237,224,0.5);
+    color: rgba(255,255,255,0.5);
     transition: color 0.3s;
   }
-  .work-card:hover .work-card-desc { color: rgba(245,237,224,0.75); }
+  .work-card:hover .work-card-desc { color: rgba(255,255,255,0.75); }
 
   .work-card-tag {
     display: inline-block; margin-top: 1.2rem;
@@ -384,7 +390,7 @@
     gap: 2rem; align-items: center;
   }
   .work-card.featured .work-card-title { font-size: 2.5rem; }
-  .work-card.featured .work-card-desc { font-size: 1rem; color: rgba(245,237,224,0.65); }
+  .work-card.featured .work-card-desc { font-size: 1rem; color: rgba(255,255,255,0.7); }
   .work-card-number {
     font-family: 'Playfair Display', serif;
     font-size: 8rem; font-weight: 900;
@@ -446,7 +452,7 @@
     margin: 0.2rem 0; font-family: 'Playfair Display', serif;
   }
   .timeline-event-desc {
-    font-size: 0.8rem; color: rgba(245,237,224,0.45);
+    font-size: 0.8rem; color: rgba(255,255,255,0.45);
     line-height: 1.6;
   }
 
@@ -467,7 +473,7 @@
     font-family: 'Playfair Display', serif;
     font-size: clamp(1.2rem, 3vw, 2rem);
     font-style: italic; line-height: 1.5;
-    color: rgba(245,237,224,0.7); max-width: 800px; margin: 0 auto;
+    color: rgba(255,255,255,0.72); max-width: 800px; margin: 0 auto;
     transition: color 0.4s;
   }
   .phil-quote:hover blockquote { color: var(--parchment); }
@@ -500,7 +506,7 @@
   }
   footer p {
     font-size: 0.75rem; letter-spacing: 0.2em;
-    color: rgba(245,237,224,0.2); text-transform: uppercase;
+    color: rgba(255,255,255,0.35); text-transform: uppercase;
   }
 
   /* ─── MOBILE ─── */
@@ -608,6 +614,10 @@
           <div class="section-label reveal">Биография</div>
           <h2 class="section-title reveal reveal-delay-1">Жизнь <em>великого</em><br>мыслителя</h2>
         </div>
+        <p class="bio-intro reveal reveal-delay-2">
+          Толстой прошел путь от молодого офицера и начинающего автора до одного из ключевых мыслителей своего времени. Его биография сочетает литературный триумф,
+          педагогические эксперименты, глубокий духовный кризис и долгий поиск нравственного порядка для человека и общества.
+        </p>
         <div class="bio-fact reveal reveal-delay-2">
           <div class="bio-fact-year">1828</div>
           <div class="bio-fact-content">
@@ -627,6 +637,38 @@
           <div class="bio-fact-content">
             <h3>Семья и расцвет</h3>
             <p>Женился на Софье Берс. Открыл школу для крестьянских детей. Начал работу над «Войной и миром» — одним из величайших романов в истории литературы.</p>
+          </div>
+        </div>
+        <div class="bio-fact reveal">
+          <div class="bio-fact-year">1869</div>
+          <div class="bio-fact-content">
+            <h3>Завершение «Войны и мира»</h3>
+            <p>После нескольких лет работы Толстой завершает роман-эпопею, который сделал его признанным классиком еще при жизни. Произведение объединило масштаб истории,
+              философию и тонкую психологию персонажей.</p>
+          </div>
+        </div>
+        <div class="bio-fact reveal">
+          <div class="bio-fact-year">1877</div>
+          <div class="bio-fact-content">
+            <h3>«Анна Каренина»</h3>
+            <p>Публикация романа закрепляет его авторитет как мастера реалистической прозы. Через судьбы героев Толстой исследует тему личной свободы, долга, семьи и
+              морального выбора.</p>
+          </div>
+        </div>
+        <div class="bio-fact reveal">
+          <div class="bio-fact-year">1880-е</div>
+          <div class="bio-fact-content">
+            <h3>Духовный перелом</h3>
+            <p>В поздние годы он пересматривает прежний образ жизни, все больше обращается к религиозно-нравственным вопросам, пишет публицистику и трактаты о ненасилии,
+              труде и ответственности человека перед обществом.</p>
+          </div>
+        </div>
+        <div class="bio-fact reveal">
+          <div class="bio-fact-year">1901</div>
+          <div class="bio-fact-content">
+            <h3>Позднее влияние</h3>
+            <p>К началу XX века Толстой стал не только великим писателем, но и моральным авторитетом мирового масштаба. Его идеи активно обсуждались в России и за ее
+              пределами, влияя на общественные и философские дискуссии.</p>
           </div>
         </div>
         <div class="bio-fact reveal">

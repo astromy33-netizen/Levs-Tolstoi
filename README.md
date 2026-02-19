@@ -14,7 +14,4 @@
 npm i -g vercel
 vercel
 vercel --prod
-```
-
-## Что уже настроено
-- `vercel.json`: корневой путь `/` автоматически отдает страницу `tolstoy.html`.
+```         
